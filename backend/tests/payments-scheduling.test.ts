@@ -134,6 +134,16 @@ describe('Scheduling API', () => {
     await agent.post('/api/scheduling/classes').send({ title: 'x', startsAt: hoursFromNow(1), endsAt: hoursFromNow(2) }).expect(403);
   });
 
+  it('clears optional class details on edit', async () => {
+    const created = await ctx.teacher
+      .post('/api/scheduling/classes')
+      .send({ title: 'Maths', topic: 'Vectors', location: 'Hall A', startsAt: hoursFromNow(30), endsAt: hoursFromNow(32) })
+      .expect(201);
+    const { body } = await ctx.teacher.patch(`/api/scheduling/classes/${created.body.data[0].id}`).send({ topic: '', meetingUrl: '' }).expect(200);
+    expect(body.data).not.toHaveProperty('topic');
+    expect(body.data.location).toBe('Hall A');
+  });
+
   it('validates that a class ends after it starts', async () => {
     await ctx.teacher.post('/api/scheduling/classes').send({ title: 'Bad', startsAt: hoursFromNow(5), endsAt: hoursFromNow(4) }).expect(400);
   });

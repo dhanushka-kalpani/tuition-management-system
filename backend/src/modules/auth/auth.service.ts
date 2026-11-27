@@ -185,9 +185,16 @@ export class AuthService {
 
   async profile(user: AuthUser) {
     const account = await this.accounts.findById(user.userId);
+    // Students' pictures are uploaded files served by the API; the teacher's comes from Google.
+    const student = user.role === 'student' ? await this.students.findById(user.userId) : null;
+    const picture = student
+      ? student.avatarFileId
+        ? `/api/students/${student.id}/avatar?v=${encodeURIComponent(student.updatedAt)}`
+        : undefined
+      : account?.picture;
     return {
       ...user,
-      picture: account?.picture,
+      picture,
       hasPassword: Boolean(account?.passwordHash),
       lastLoginAt: account?.lastLoginAt,
     };

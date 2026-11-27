@@ -13,7 +13,10 @@ import {
 import { buttonVariants } from '@/components/ui/button';
 
 interface ConfirmDialogProps {
-  trigger: ReactNode;
+  /** Element that opens the dialog. Omit when controlling it with `open`/`onOpenChange` (e.g. from a dropdown menu). */
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description: ReactNode;
   confirmLabel?: string;
@@ -22,8 +25,13 @@ interface ConfirmDialogProps {
 }
 
 /** "Are you sure?" dialog. The confirm button waits for `onConfirm` to finish. */
-export function ConfirmDialog({ trigger, title, description, confirmLabel = 'Confirm', destructive = false, onConfirm }: ConfirmDialogProps) {
-  const [open, setOpen] = useState(false);
+export function ConfirmDialog({ trigger, open: controlledOpen, onOpenChange, title, description, confirmLabel = 'Confirm', destructive = false, onConfirm }: ConfirmDialogProps) {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const [busy, setBusy] = useState(false);
 
   const confirm = async (event: React.MouseEvent) => {
@@ -39,7 +47,7 @@ export function ConfirmDialog({ trigger, title, description, confirmLabel = 'Con
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
+      {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

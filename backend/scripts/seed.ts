@@ -103,7 +103,10 @@ async function main() {
   }
 
   // Class schedule: past + upcoming weekly classes and a one-off revision class
-  await modules.scheduling.service.create({ title: 'Saturday Theory Class', topic: 'Quadratic equations', startsAt: at(-21, 3), endsAt: at(-21, 5), location: 'Main hall', repeatWeeks: 6 });
+  // Weekly Saturday class starting three Saturdays ago (03:00–05:00 UTC = 08:30–10:30 Sri Lanka time)
+  const daysSinceSaturday = (new Date().getUTCDay() + 1) % 7;
+  const firstSaturday = -daysSinceSaturday - 21;
+  await modules.scheduling.service.create({ title: 'Saturday Theory Class', topic: 'Quadratic equations', startsAt: at(firstSaturday, 3), endsAt: at(firstSaturday, 5), location: 'Main hall', repeatWeeks: 6 });
   await modules.scheduling.service.create({ title: 'Paper Discussion', topic: 'Model Paper 1 review', startsAt: at(2, 12), endsAt: at(2, 14), meetingUrl: 'https://meet.google.com/abc-defg-hij', repeatWeeks: 0 });
   await modules.scheduling.service.createAnnouncement({ title: 'Model paper series begins', body: 'From next week we will do one full model paper every Saturday. Bring a calculator and geometry box.', pinned: true });
   await modules.scheduling.service.createAnnouncement({ title: 'Fees for this month', body: 'Please settle this month’s class fee before the 10th.', pinned: false });
@@ -111,7 +114,7 @@ async function main() {
   // Resources
   const resources = modules.resources.service;
   await resources.create({ title: 'Solving quadratic equations', type: 'youtube', topic: 'Algebra', lesson: 'Quadratics', url: 'https://www.youtube.com/watch?v=i7idZfS8t8w', audience: 'all', studentIds: [], description: 'Factoring, completing the square and the quadratic formula.' });
-  await resources.create({ title: 'Circle theorems explained', type: 'youtube', topic: 'Geometry', lesson: 'Circles', url: 'https://www.youtube.com/watch?v=O_sJ3ZDcuZk', audience: 'all', studentIds: [] });
+  await resources.create({ title: 'Khan Academy – Circle theorems', type: 'link', topic: 'Geometry', lesson: 'Circles', url: 'https://www.khanacademy.org/math/geometry/hs-geo-circles', audience: 'all', studentIds: [] });
   await resources.create({ title: 'Khan Academy – Statistics', type: 'link', topic: 'Statistics', url: 'https://www.khanacademy.org/math/statistics-probability', audience: 'all', studentIds: [] });
   await resources.create(
     { title: 'Algebra formula sheet', type: 'pdf', topic: 'Algebra', audience: 'all', studentIds: [], description: 'Keep this handy for every paper.' },

@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { conflict, notFound } from '../../common/errors';
 import type { EventBus } from '../../common/events';
 import { Mutex } from '../../common/mutex';
-import { matchesSearch, newId, nowIso, paginate, sortByAsc, toDateKey } from '../../common/utils';
+import { applyPatch, matchesSearch, newId, nowIso, paginate, sortByAsc, toDateKey } from '../../common/utils';
 import type { FileStore, Repository } from '../../storage/storage.types';
 import type { AccountService } from '../auth/account.service';
 import type { CreateStudentInput, ListStudentsQuery, UpdateStudentInput } from './students.schemas';
@@ -111,7 +111,7 @@ export class StudentService implements StudentDirectory {
       await this.assertEmailAvailable(input.email, id);
       await this.accounts.updateEmail(id, input.email);
     }
-    return this.students.update(id, { ...stripUndefined(input), updatedAt: nowIso() });
+    return this.students.update(id, (student) => applyPatch(student, { ...input, updatedAt: nowIso() }));
   }
 
   async setStatus(id: string, status: StudentStatus): Promise<Student> {
@@ -174,8 +174,4 @@ export class StudentService implements StudentDirectory {
 function generateTemporaryPassword(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
   return Array.from(randomBytes(12), (byte) => alphabet[byte % alphabet.length]).join('');
-}
-
-function stripUndefined<T extends object>(value: T): Partial<T> {
-  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Partial<T>;
 }

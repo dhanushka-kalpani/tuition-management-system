@@ -2,7 +2,7 @@ import { isVisibleToStudent, toAudience } from '../../common/audience';
 import { badRequest, notFound } from '../../common/errors';
 import type { EventBus } from '../../common/events';
 import type { AuthUser, FileReference } from '../../common/types';
-import { newId, nowIso, sortByAsc, sortByDesc } from '../../common/utils';
+import { applyPatch, newId, nowIso, sortByAsc, sortByDesc } from '../../common/utils';
 import type { FileStore, Repository } from '../../storage/storage.types';
 import type { Student, StudentDirectory } from '../students/students.types';
 import { isLate, submissionBlocker, submissionStatus } from './assignments.rules';
@@ -149,17 +149,18 @@ export class AssignmentService {
     const audience = changes.audience ?? current.audience;
     const dueDate = changes.dueDate ? new Date(changes.dueDate).toISOString() : current.dueDate;
 
-    const updated = await this.assignments.update(id, (assignment) => ({
-      ...assignment,
-      ...Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined)),
-      dueDate,
-      audience,
-      studentIds: audience === 'all' ? [] : (changes.studentIds ?? assignment.studentIds),
-      attachments: [...assignment.attachments.filter((f) => !removeAttachmentIds.includes(f.fileId)), ...added],
-      // A moved deadline deserves a fresh reminder.
-      reminderSentAt: dueDate !== current.dueDate ? undefined : assignment.reminderSentAt,
-      updatedAt: nowIso(),
-    }));
+    const updated = await this.assignments.update(id, (assignment) =>
+      applyPatch(assignment, {
+        ...changes,
+        dueDate,
+        audience,
+        studentIds: audience === 'all' ? [] : (changes.studentIds ?? assignment.studentIds),
+        attachments: [...assignment.attachments.filter((f) => !removeAttachmentIds.includes(f.fileId)), ...added],
+        // A moved deadline deserves a fresh reminder.
+        reminderSentAt: dueDate !== current.dueDate ? null : undefined,
+        updatedAt: nowIso(),
+      }),
+    );
     await this.deleteFiles(removed);
     return updated;
   }

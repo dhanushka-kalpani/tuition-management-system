@@ -31,7 +31,7 @@ export default function App() {
         <AuthProvider>
           <SocketProvider>
             <TooltipProvider delayDuration={200}>
-              <RouterProvider router={router} />
+              <RouterProvider router={router} future={{ v7_startTransition: true }} />
               <ThemedToaster />
             </TooltipProvider>
           </SocketProvider>

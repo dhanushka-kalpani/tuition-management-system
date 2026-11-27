@@ -35,3 +35,16 @@ export const formNumber = z.preprocess(
 /** Empty strings from HTML forms become undefined. */
 export const formText = (max: number) =>
   z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? undefined : value), z.string().trim().max(max).optional());
+
+/**
+ * For edit forms: an empty string means "clear this field" (→ null, see applyPatch),
+ * while an omitted field means "leave unchanged".
+ */
+export const clearableText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullable()
+    .optional()
+    .transform((value) => (value === '' ? null : value));

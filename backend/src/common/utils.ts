@@ -72,3 +72,19 @@ export function sortByDesc<T>(items: T[], selector: (item: T) => string | number
 export function sortByAsc<T>(items: T[], selector: (item: T) => string | number): T[] {
   return [...items].sort((a, b) => (selector(a) > selector(b) ? 1 : selector(a) < selector(b) ? -1 : 0));
 }
+
+/**
+ * Applies a partial update coming from an edit form:
+ *  - `undefined` → field left unchanged
+ *  - `null`      → field cleared (removed from the record)
+ *  - any value   → field replaced
+ */
+export function applyPatch<T extends object>(current: T, patch: Record<string, unknown>): T {
+  const next = { ...current } as Record<string, unknown>;
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined) continue;
+    if (value === null) delete next[key];
+    else next[key] = value;
+  }
+  return next as T;
+}

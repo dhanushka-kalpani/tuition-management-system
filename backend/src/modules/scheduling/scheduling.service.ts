@@ -1,6 +1,6 @@
 import { badRequest, notFound } from '../../common/errors';
 import type { EventBus } from '../../common/events';
-import { newId, nowIso, sortByAsc, sortByDesc } from '../../common/utils';
+import { applyPatch, newId, nowIso, sortByAsc, sortByDesc } from '../../common/utils';
 import type { Repository } from '../../storage/storage.types';
 import type { AnnouncementInput, CreateClassInput, ListClassesQuery, UpdateClassInput } from './scheduling.schemas';
 import type { Announcement, ClassDisplayStatus, ClassSession } from './scheduling.types';
@@ -91,13 +91,9 @@ export class SchedulingService {
     if (new Date(endsAt) <= new Date(startsAt)) throw badRequest('End time must be after start time');
 
     const timeChanged = startsAt !== current.startsAt || endsAt !== current.endsAt;
-    const updated = await this.classes.update(id, {
-      ...Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)),
-      startsAt,
-      endsAt,
-      ...(timeChanged ? { reminderSentAt: undefined } : {}),
-      updatedAt: nowIso(),
-    });
+    const updated = await this.classes.update(id, (session) =>
+      applyPatch(session, { ...input, startsAt, endsAt, reminderSentAt: timeChanged ? null : undefined, updatedAt: nowIso() }),
+    );
     if (timeChanged && current.status === 'scheduled') {
       this.events.emit('schedule.changed', { scheduleId: id, title: updated.title, startsAt, change: 'updated' });
     }

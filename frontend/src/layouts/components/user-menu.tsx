@@ -3,14 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/contexts/auth-context';
-import { apiUrl } from '@/services/api-client';
 import { initials } from '@/utils/format';
 
 export function UserMenu() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   if (!user) return null;
-  const picture = user.role === 'teacher' ? user.picture : apiUrl(`/students/${user.userId}/avatar`);
+  // The API only returns a picture when one exists (Google photo for the teacher, uploaded avatar for students).
+  const picture = user.picture;
 
   return (
     <DropdownMenu>

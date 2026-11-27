@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { isVisibleToStudent, toAudience, type Targeted } from '../../common/audience';
 import { badRequest, notFound } from '../../common/errors';
 import type { EventBus } from '../../common/events';
-import { formList, formText } from '../../common/form-data';
+import { clearableText, formList, formText } from '../../common/form-data';
 import type { AuthUser, BaseEntity, FileReference } from '../../common/types';
-import { matchesSearch, newId, nowIso, sortByDesc } from '../../common/utils';
+import { applyPatch, matchesSearch, newId, nowIso, sortByDesc } from '../../common/utils';
 import type { FileFolder, FileStore, Repository } from '../../storage/storage.types';
 
 export type ResourceType = 'pdf' | 'youtube' | 'link' | 'note' | 'presentation';
@@ -30,7 +30,12 @@ export const resourceInputSchema = z.object({
   audience: z.enum(['all', 'selected']).default('all'),
   studentIds: formList.transform((ids) => ids ?? []),
 });
-export const resourceUpdateSchema = resourceInputSchema.partial().extend({ studentIds: formList });
+export const resourceUpdateSchema = resourceInputSchema.partial().extend({
+  description: clearableText(2000),
+  topic: clearableText(80),
+  lesson: clearableText(80),
+  studentIds: formList,
+});
 
 export const listResourcesQuerySchema = z.object({
   search: z.string().optional(),
@@ -115,22 +120,24 @@ export class ResourceService {
 
     const type = input.type ?? current.type;
     const isFileType = FILE_TYPES.includes(type);
-    const details = this.validateContent(type, input.url ?? current.url, Boolean(file) || (isFileType && Boolean(current.file)));
+    const details = this.validateContent(type, input.url ?? current.url ?? undefined, Boolean(file) || (isFileType && Boolean(current.file)));
     const stored = file ? await this.storeFile(type, file) : undefined;
     // A resource switched to a link/YouTube type no longer keeps its file.
     const nextFile = isFileType ? (stored ?? current.file) : undefined;
     const audience = input.audience ?? current.audience;
 
-    const updated = await this.resources.update(id, (resource) => ({
-      ...resource,
-      ...stripUndefined(input),
-      ...details,
-      type,
-      file: nextFile,
-      audience,
-      studentIds: audience === 'all' ? [] : (input.studentIds ?? resource.studentIds),
-      updatedAt: nowIso(),
-    }));
+    const updated = await this.resources.update(id, (resource) =>
+      applyPatch(resource, {
+        ...input,
+        url: details.url ?? null,
+        youtubeVideoId: details.youtubeVideoId ?? null,
+        type,
+        file: nextFile ?? null,
+        audience,
+        studentIds: audience === 'all' ? [] : (input.studentIds ?? resource.studentIds),
+        updatedAt: nowIso(),
+      }),
+    );
 
     if (current.file && current.file.fileId !== nextFile?.fileId) {
       await this.files.delete(current.file.fileId).catch(() => undefined);
@@ -171,8 +178,4 @@ export class ResourceService {
     if (!folder) throw badRequest('Files can only be attached to PDF, note or presentation resources');
     return this.files.save({ folder, name: file.originalname, mimeType: file.mimetype, data: file.buffer });
   }
-}
-
-function stripUndefined<T extends object>(value: T): Partial<T> {
-  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Partial<T>;
 }

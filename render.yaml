@@ -1,0 +1,48 @@
+# Render Blueprint for the backend API (https://render.com/docs/blueprint-spec).
+# Create it from the Render dashboard: New → Blueprint → select this repository.
+# Secrets marked `sync: false` are entered in the dashboard and never committed.
+services:
+  - type: web
+    name: tuition-management-api
+    runtime: node
+    rootDir: backend
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: false # deployments are triggered by the GitHub Actions deploy workflow
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: STORAGE_DRIVER
+        value: google-drive
+      - key: DATA_DIR
+        value: /var/data
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: TEACHER_EMAIL
+        sync: false
+      - key: TEACHER_NAME
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GOOGLE_DRIVE_REFRESH_TOKEN
+        sync: false
+    # A small persistent disk keeps the encrypted Drive token across deploys.
+    # (Alternatively leave it out and set GOOGLE_DRIVE_REFRESH_TOKEN.)
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { clearableText } from '../../common/form-data';
 
 const optionalText = (max: number) =>
   z
@@ -36,7 +37,27 @@ export const createStudentSchema = z.object({
   password: z.string().min(8).max(100).optional(),
 });
 
-export const updateStudentSchema = z.object(studentFields).partial();
+const clearablePhone = z
+  .string()
+  .trim()
+  .regex(/^([+\d][\d\s-]{6,19})?$/, 'Invalid phone number')
+  .nullable()
+  .optional()
+  .transform((value) => (value === '' ? null : value));
+
+/** Edits: empty optional fields clear the stored value. */
+export const updateStudentSchema = z.object({
+  fullName: studentFields.fullName.optional(),
+  email: studentFields.email.optional(),
+  enrollmentDate: dateOnly.optional(),
+  phone: clearablePhone,
+  guardianPhone: clearablePhone,
+  grade: clearableText(40),
+  school: clearableText(120),
+  guardianName: clearableText(120),
+  address: clearableText(250),
+  notes: clearableText(1000),
+});
 
 export const listStudentsQuerySchema = z.object({
   search: z.string().optional(),

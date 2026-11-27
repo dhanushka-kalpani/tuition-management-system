@@ -194,6 +194,13 @@ describe('Resources API', () => {
       .expect(201);
     const updated = await ctx.teacher.patch(`/api/resources/${link.body.data.id}`).field('topic', 'External').expect(200);
     expect(updated.body.data).toMatchObject({ topic: 'External', url: 'https://www.khanacademy.org' });
+    const cleared = await ctx.teacher.patch(`/api/resources/${link.body.data.id}`).field('topic', '').expect(200);
+    expect(cleared.body.data).not.toHaveProperty('topic');
+
+    // Switching a YouTube resource to a plain link drops the stale video id
+    const video = await ctx.teacher.post('/api/resources').field('title', 'Video').field('type', 'youtube').field('url', 'https://youtu.be/dQw4w9WgXcQ').expect(201);
+    const switched = await ctx.teacher.patch(`/api/resources/${video.body.data.id}`).field('type', 'link').field('url', 'https://example.com').expect(200);
+    expect(switched.body.data).not.toHaveProperty('youtubeVideoId');
     await ctx.teacher.delete(`/api/resources/${link.body.data.id}`).expect(204);
   });
 });

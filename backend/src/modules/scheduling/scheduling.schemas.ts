@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { clearableText } from '../../common/form-data';
 
 const isoDateTime = z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'Invalid date/time');
 const optionalText = (max: number) =>
@@ -23,8 +24,15 @@ export const createClassSchema = z
   .refine((v) => new Date(v.endsAt) > new Date(v.startsAt), { message: 'End time must be after start time', path: ['endsAt'] });
 
 export const updateClassSchema = z
-  .object(classFields)
-  .partial()
+  .object({
+    title: classFields.title.optional(),
+    startsAt: isoDateTime.optional(),
+    endsAt: isoDateTime.optional(),
+    topic: clearableText(150),
+    description: clearableText(2000),
+    location: clearableText(150),
+    meetingUrl: z.string().url().nullable().optional().or(z.literal('').transform(() => null)),
+  })
   .refine((v) => !v.startsAt || !v.endsAt || new Date(v.endsAt) > new Date(v.startsAt), {
     message: 'End time must be after start time',
     path: ['endsAt'],

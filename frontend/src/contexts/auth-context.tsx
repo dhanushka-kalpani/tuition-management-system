@@ -37,8 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setSession = useCallback(
     (user: CurrentUser | null) => {
-      queryClient.clear(); // never show one user's cached data to another
+      // Update the session query in place (clearing it would detach this provider's observer
+      // and leave a stale user), then drop every other cached query so one user's data is
+      // never shown to another.
       queryClient.setQueryData(queryKeys.me, user);
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== queryKeys.me[0] || query.queryKey[1] !== queryKeys.me[1] });
     },
     [queryClient],
   );

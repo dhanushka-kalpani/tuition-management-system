@@ -52,6 +52,14 @@ describe('Student management', () => {
     expect(response.body.data).toMatchObject({ phone: '+94 77 123 4567', grade: 'Grade 11' });
   });
 
+  it('clears optional fields when an edit sends them empty, and keeps omitted ones', async () => {
+    const student = await ctx.registerStudent({ phone: '+94 77 111 2222', grade: 'Grade 10', school: 'Royal College' });
+    const { body } = await ctx.teacher.patch(`/api/students/${student.id}`).send({ phone: '', grade: '' }).expect(200);
+    expect(body.data).not.toHaveProperty('phone');
+    expect(body.data).not.toHaveProperty('grade');
+    expect(body.data.school).toBe('Royal College');
+  });
+
   it('notifies the teacher about new registrations', async () => {
     await ctx.registerStudent({ fullName: 'Ruwan Bandara' });
     await settle(ctx);

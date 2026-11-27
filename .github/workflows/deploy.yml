@@ -1,0 +1,57 @@
+name: Deploy
+
+# Deploys after CI succeeds on main. Each job is skipped unless its secrets are configured,
+# so the workflow is safe to keep enabled before hosting is set up.
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   RENDER_DEPLOY_HOOK_URL  – Render dashboard → backend service → Settings → Deploy Hook
+#   VERCEL_TOKEN            – vercel.com/account/tokens
+#   VERCEL_ORG_ID           – from `vercel link` (.vercel/project.json)
+#   VERCEL_PROJECT_ID       – from `vercel link` (.vercel/project.json)
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: Deploy backend (Render)
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Trigger Render deploy
+        if: ${{ env.RENDER_DEPLOY_HOOK_URL != '' }}
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"
+      - name: Skipped
+        if: ${{ env.RENDER_DEPLOY_HOOK_URL == '' }}
+        run: echo "RENDER_DEPLOY_HOOK_URL is not set – skipping backend deploy."
+
+  frontend:
+    name: Deploy frontend (Vercel)
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ env.VERCEL_TOKEN != '' }}
+      - uses: actions/setup-node@v4
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        with:
+          node-version: 22
+      - name: Build and deploy with Vercel CLI
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        working-directory: frontend
+        run: |
+          npx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx vercel@latest build --prod --token="$VERCEL_TOKEN"
+          npx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Skipped
+        if: ${{ env.VERCEL_TOKEN == '' }}
+        run: echo "VERCEL_TOKEN is not set – skipping frontend deploy."

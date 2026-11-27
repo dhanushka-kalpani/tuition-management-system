@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { formBoolean, formList, formNumber, formText } from '../../common/form-data';
+import { clearableText, formBoolean, formList, formNumber, formText } from '../../common/form-data';
 
 const isoDateTime = z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'Invalid date/time');
 
@@ -18,7 +18,7 @@ export const createAssignmentSchema = z.object({
 export const updateAssignmentSchema = z.object({
   title: z.string().trim().min(2).max(150).optional(),
   description: z.string().trim().min(1).max(5000).optional(),
-  instructions: formText(5000),
+  instructions: clearableText(5000),
   dueDate: isoDateTime.optional(),
   maxMarks: formNumber.pipe(z.number().positive().max(1000).optional()),
   allowLateSubmissions: formBoolean,
