@@ -46,7 +46,11 @@ export class BackupService {
   }
 
   async restoreBackup(backupId: string): Promise<{ restoredCollections: string[] }> {
-    const raw = await this.target.loadBundle(backupId);
+    return this.restoreFromBundle(await this.target.loadBundle(backupId), backupId);
+  }
+
+  /** Restores from raw bundle bytes (also used to import a backup taken with another storage driver). */
+  async restoreFromBundle(raw: Buffer, label = 'imported bundle'): Promise<{ restoredCollections: string[] }> {
     let bundle: BackupBundle;
     try {
       bundle = JSON.parse(raw.toString('utf8'));
@@ -64,7 +68,7 @@ export class BackupService {
       restored.push(name);
     }
     this.onRestored();
-    this.logger.warn('Backup restored', { backupId, collections: restored.length });
+    this.logger.warn('Backup restored', { source: label, collections: restored.length });
     return { restoredCollections: restored };
   }
 

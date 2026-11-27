@@ -12,10 +12,12 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests scripts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "import-backup": "tsx scripts/import-backup.ts",
+    "drive:token": "tsx scripts/print-drive-token.ts"
   },
   "dependencies": {
     "@googleapis/drive": "^8.14.0",

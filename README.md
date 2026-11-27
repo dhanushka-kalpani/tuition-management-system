@@ -91,6 +91,8 @@ tuition-management-system/
 | backend | `npm run lint` / `npm run typecheck` | static checks |
 | backend | `npm run build` / `npm start` | production build and run |
 | backend | `npm run seed` | demo data (`-- --force` to add to existing data) |
+| backend | `npm run import-backup -- <file>` | import a backup bundle into the configured storage (for example local → Drive) |
+| backend | `npm run drive:token` | print the stored Drive refresh token (for hosts without a persistent disk) |
 | frontend | `npm run dev` | Vite dev server (proxies `/api` and `/socket.io` to the backend) |
 | frontend | `npm test` / `npm run lint` | unit tests and lint |
 | frontend | `npm run build` | type-check and production bundle |
