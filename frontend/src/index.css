@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens (HSL). Primary = indigo, accent = teal, light-grey background.
+ * Components reference these through Tailwind (bg-primary, text-muted-foreground…).
+ */
+@layer base {
+  :root {
+    --background: 220 20% 97%;
+    --foreground: 224 30% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 30% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 30% 12%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 226 50% 96%;
+    --secondary-foreground: 243 50% 30%;
+    --muted: 220 16% 94%;
+    --muted-foreground: 220 9% 44%;
+    --accent: 172 66% 40%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 60% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 92% 50%;
+    --warning-foreground: 26 80% 14%;
+    --border: 220 14% 90%;
+    --input: 220 14% 88%;
+    --ring: 243 75% 59%;
+    --radius: 0.75rem;
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 224 30% 12%;
+    --sidebar-muted: 226 50% 97%;
+    --chart-1: 243 75% 59%;
+    --chart-2: 172 66% 40%;
+    --chart-3: 36 92% 50%;
+    --chart-4: 330 70% 56%;
+    --chart-5: 200 80% 50%;
+  }
+
+  .dark {
+    --background: 228 26% 7%;
+    --foreground: 220 20% 94%;
+    --card: 228 22% 11%;
+    --card-foreground: 220 20% 94%;
+    --popover: 228 22% 11%;
+    --popover-foreground: 220 20% 94%;
+    --primary: 243 85% 68%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 230 25% 18%;
+    --secondary-foreground: 226 70% 88%;
+    --muted: 228 18% 16%;
+    --muted-foreground: 220 12% 64%;
+    --accent: 172 60% 45%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 70% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 55% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 26 80% 10%;
+    --border: 228 16% 20%;
+    --input: 228 16% 24%;
+    --ring: 243 85% 68%;
+    --sidebar: 228 24% 9%;
+    --sidebar-foreground: 220 20% 94%;
+    --sidebar-muted: 230 25% 15%;
+    --chart-1: 243 85% 68%;
+    --chart-2: 172 60% 45%;
+    --chart-3: 38 92% 55%;
+    --chart-4: 330 75% 62%;
+    --chart-5: 200 85% 58%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+}
